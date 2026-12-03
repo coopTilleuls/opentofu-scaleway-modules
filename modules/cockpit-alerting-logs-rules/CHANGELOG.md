@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/cockpit-alerting-logs-rules-v1.0.1...cockpit-alerting-logs-rules-v1.0.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **cockpit-alerting-logs-rules:** alert delay ([16f9927](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/16f9927885a372191f27429184d3878ae7c2ed3a))
+
 ## [1.0.1](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/cockpit-alerting-logs-rules-v1.0.0...cockpit-alerting-logs-rules-v1.0.1) (2026-11-16)
 
 
