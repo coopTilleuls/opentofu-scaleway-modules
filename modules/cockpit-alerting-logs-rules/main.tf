@@ -19,7 +19,7 @@ locals {
         {
           alert = "ManualPgDump"
           expr  = "sum by (user) (count_over_time(${local.auditd} |= `key=\"pg_extract\"` ${local.auid_human} [5m])) > 0"
-          for   = "0m"
+          for   = "1s"
           annotations = {
             summary     = "pg_dump lancé à la main sur ${var.host} par {{ $labels.user }}"
             description = "{{ $labels.user }} a exécuté pg_dump sur ${var.host} (clé auditd pg_extract), hors cron d'export. Détail : ausearch -k pg_extract -i --input-logs"
@@ -28,7 +28,7 @@ locals {
         {
           alert = "SensitiveConfigChange"
           expr  = "sum by (user, key) (count_over_time(${local.auditd} |~ `key=\"(sudoers|sshd|identity|audit_config)\"` | regexp `key=\"(?P<key>[^\"]+)\"` | regexp `AUID=\"(?P<user>[^\"]+)\"` | user != `unset` [5m])) > 0"
-          for   = "0m"
+          for   = "1s"
           annotations = {
             summary     = "Configuration sensible modifiée sur ${var.host} ({{ $labels.key }}) par {{ $labels.user }}"
             description = "Écriture sur une configuration sensible (clé auditd {{ $labels.key }} : sudoers, sshd_config, passwd/shadow/group ou /etc/audit) par {{ $labels.user }} sur ${var.host}. Attendu lors d'un déploiement ansible (utilisateur admin). Détail : ausearch -k {{ $labels.key }} -i --input-logs"
@@ -37,7 +37,7 @@ locals {
         {
           alert = "SshAuthFailures"
           expr  = "sum(count_over_time(${local.sshd} |~ `Failed \\S+ for|Invalid user|authentication failure` [10m])) > ${var.ssh_auth_failures_threshold}"
-          for   = "0m"
+          for   = "1s"
           annotations = {
             summary     = "Échecs d'authentification SSH en série sur ${var.host}"
             description = "{{ $value }} échecs d'authentification SSH en 10 minutes sur ${var.host} (seuil ${var.ssh_auth_failures_threshold}). Le port SSH n'est ouvert qu'aux IP autorisées : vérifier l'origine. Détail : journalctl -u ssh"
@@ -46,7 +46,7 @@ locals {
         {
           alert = "LogsAbsent"
           expr  = "absent_over_time(${local.heartbeat} [${var.logs_absent_duration}])"
-          for   = "0m"
+          for   = "1s"
           annotations = {
             summary     = "Plus aucun heartbeat de ${var.host} depuis ${var.logs_absent_duration}"
             description = "Aucune ligne alloy-heartbeat reçue de ${var.host} depuis ${var.logs_absent_duration} : bastion arrêté, Grafana Alloy arrêté (systemctl status alloy), timer heartbeat arrêté (systemctl status alloy-heartbeat.timer) ou token Cockpit invalide."
