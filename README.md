@@ -13,6 +13,7 @@ propre à chaque repo consommateur.
 |---|---|
 | [`vpc`](modules/vpc) | VPC, private networks, public gateways (IPAM), réservation d'IPs de load-balancer |
 | [`kubernetes-cluster`](modules/kubernetes-cluster) | Cluster Kapsule + pools de nodes, autoscaler, auto-upgrade, OIDC |
+| [`kubernetes-pool-scheduler`](modules/kubernetes-pool-scheduler) | Arrêt des pools Kapsule le soir et le week-end, redémarrage le matin (fonction Scaleway + crons, heure de Paris) |
 | [`rdb-postgresql`](modules/rdb-postgresql) | Instance RDB PostgreSQL managée + bases + utilisateurs dédiés |
 | [`rdb-mysql`](modules/rdb-mysql) | Instance RDB MySQL managée + bases + utilisateurs dédiés |
 | [`iam-app-identity`](modules/iam-app-identity) | Identité applicative IAM (application + clé API + policy + secret optionnel) |
