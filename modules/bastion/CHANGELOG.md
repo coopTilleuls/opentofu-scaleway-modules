@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/bastion-v1.4.0...bastion-v1.4.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **cockpit-alerting-logs-rules:** alert delay ([16f9927](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/16f9927885a372191f27429184d3878ae7c2ed3a))
+
 ## [1.4.0](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/bastion-v1.3.0...bastion-v1.4.0) (2026-11-20)
 
 
