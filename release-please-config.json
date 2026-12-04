@@ -54,6 +54,10 @@
     "modules/cockpit-alerting-logs-rules": {
       "component": "cockpit-alerting-logs-rules",
       "changelog-path": "CHANGELOG.md"
+    },
+    "modules/kubernetes-pool-scheduler": {
+      "component": "kubernetes-pool-scheduler",
+      "changelog-path": "CHANGELOG.md"
     }
   }
 }
