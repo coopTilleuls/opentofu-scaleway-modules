@@ -43,6 +43,11 @@ locals {
     "DB-POP2-8C-32G" = 8
     "DB-POP2-16C-64G" = 16
     "DB-POP2-32C-128G" = 32
+    "RDB-DEDICATED3-2C-8G" = 2
+    "RDB-DEDICATED3-4C-16G" = 4
+    "RDB-DEDICATED3-8C-32G" = 8
+    "RDB-DEDICATED3-16C-64G" = 16
+    "RDB-DEDICATED3-32C-128G" = 32
   }
   node_type_mem = {
     "DB-DEV-S" = 2
@@ -55,6 +60,11 @@ locals {
     "DB-POP2-8C-32G" = 32
     "DB-POP2-16C-64G" = 64
     "DB-POP2-32C-128G" = 128
+    "RDB-DEDICATED3-2C-8G" = 8
+    "RDB-DEDICATED3-4C-16G" = 16
+    "RDB-DEDICATED3-8C-32G" = 32
+    "RDB-DEDICATED3-16C-64G" = 64
+    "RDB-DEDICATED3-32C-128G" = 128
   }
   volume_type_cost = {
     lssd = 1.1 # local = local latency only
