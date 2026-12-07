@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.6.0](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/rdb-postgresql-v1.5.0...rdb-postgresql-v1.6.0) (2026-12-07)
+
+
+### Features
+
+* **rdb-postgresql:** add rdb-dedicated3 instances ([ad612db](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/ad612dbccd56636e3193f02465f7ec0f7bd061dc))
+
+
+### Bug Fixes
+
+* **cockpit-alerting-logs-rules:** alert delay ([16f9927](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/16f9927885a372191f27429184d3878ae7c2ed3a))
+
 ## [1.5.0](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/rdb-postgresql-v1.4.0...rdb-postgresql-v1.5.0) (2026-11-16)
 
 
