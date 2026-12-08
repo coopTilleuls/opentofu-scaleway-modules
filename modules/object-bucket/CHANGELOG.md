@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.3.0](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/object-bucket-v1.2.0...object-bucket-v1.3.0) (2026-12-08)
+
+
+### Features
+
+* **cockpit-alerting-custom-rules:** clean service levels ([b4bb473](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/b4bb473163d1da04e660009e2f346c9f2c3fc382))
+* **cockpit-alerting:** clean routes ([8258a2b](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/8258a2bbcbc6e71544f64d552ae71771c5bf0e13))
+* **object-bucket:** add cors_rules input ([1551bd0](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/1551bd0cc5078de1ebc7f2ecf0a53ec5cc853b3f))
+* **object-bucket:** add cors_rules input ([59b9134](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/59b91345108471c20f83dde3b7faceabcb30c2db))
+
+
+### Bug Fixes
+
+* **cockpit-alerting-logs-rules:** alert delay ([16f9927](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/16f9927885a372191f27429184d3878ae7c2ed3a))
+
 ## [1.2.0](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/object-bucket-v1.1.0...object-bucket-v1.2.0) (2026-09-15)
 
 
