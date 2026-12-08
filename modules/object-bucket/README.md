@@ -68,5 +68,16 @@ module "velero_bucket" {
   comme une **liste de `user_id:<id>`** (un par membre du groupe), pas `"group_id:<id>"` : les deux
   repos d'origine évitent systématiquement ce dernier format (jamais éprouvé en production d'après
   leurs propres commentaires), et résolvent toujours le groupe en membres individuels.
+- `cors_rules` configure le CORS du bucket (bloc `cors_rule` de `scaleway_object_bucket`), ex:
+  upload direct depuis le navigateur via URL présignée :
+  ```hcl
+  cors_rules = [{
+    allowed_origins = ["https://app.example.com"]
+    allowed_methods = ["PUT"]
+    allowed_headers = ["Content-Type"]
+    expose_headers  = ["ETag"]
+    max_age_seconds = 3600
+  }]
+  ```
 - `additional_policy_statements` permet d'ajouter un statement ad hoc (ex: le statement "lead
   developer") sans complexifier l'interface du module.

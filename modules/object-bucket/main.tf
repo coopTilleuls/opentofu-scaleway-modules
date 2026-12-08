@@ -16,6 +16,17 @@ resource "scaleway_object_bucket" "this" {
     }
   }
 
+  dynamic "cors_rule" {
+    for_each = var.cors_rules
+    content {
+      allowed_origins = cors_rule.value.allowed_origins
+      allowed_methods = cors_rule.value.allowed_methods
+      allowed_headers = cors_rule.value.allowed_headers
+      expose_headers  = cors_rule.value.expose_headers
+      max_age_seconds = cors_rule.value.max_age_seconds
+    }
+  }
+
   dynamic "lifecycle_rule" {
     for_each = var.lifecycle_rules
     content {
@@ -55,6 +66,17 @@ resource "scaleway_object_bucket" "protected" {
     for_each = var.versioning_enabled ? [true] : []
     content {
       enabled = true
+    }
+  }
+
+  dynamic "cors_rule" {
+    for_each = var.cors_rules
+    content {
+      allowed_origins = cors_rule.value.allowed_origins
+      allowed_methods = cors_rule.value.allowed_methods
+      allowed_headers = cors_rule.value.allowed_headers
+      expose_headers  = cors_rule.value.expose_headers
+      max_age_seconds = cors_rule.value.max_age_seconds
     }
   }
 

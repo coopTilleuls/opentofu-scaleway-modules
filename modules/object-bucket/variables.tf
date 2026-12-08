@@ -51,6 +51,22 @@ variable "lifecycle_rules" {
   default = []
 }
 
+variable "cors_rules" {
+  description = <<-EOT
+    Règles CORS du bucket, nécessaires dès qu'un navigateur accède directement au bucket depuis un
+    autre domaine (ex: upload via URL présignée `PUT` depuis le front). Vide par défaut : aucune
+    configuration CORS.
+  EOT
+  type = list(object({
+    allowed_origins = list(string)
+    allowed_methods = list(string)
+    allowed_headers = optional(list(string))
+    expose_headers  = optional(list(string))
+    max_age_seconds = optional(number)
+  }))
+  default = []
+}
+
 variable "readwrite_group_ids" {
   description = <<-EOT
     ID des groupe IAM auxquels accorder un accès complet au bucket
