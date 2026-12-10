@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/kubernetes-pool-scheduler-v1.0.0...kubernetes-pool-scheduler-v2.0.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **kubernetes-pool-scheduler:** `stop` et `start` sont maintenant des expressions cron UTC (défauts "0 20 * * 1-5" et "0 7 * * 1-5") au lieu d'objets { time, days } en heure de Paris. L'argument `force` de la fonction est supprimé : un appel avec `{"action": "start"}` agit immédiatement.
+
+### Features
+
+* **kubernetes-pool-scheduler:** planification cron UTC, args réduits à l'action ([55c8bea](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/55c8bea11ad8c2cec9c83e10c291bb34cc4df61c))
+
 ## 1.0.0 (2026-12-04)
 
 
