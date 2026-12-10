@@ -5,7 +5,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* **kubernetes-pool-scheduler:** `stop` et `start` sont maintenant des expressions cron UTC (défauts "0 20 * * 1-5" et "0 7 * * 1-5") au lieu d'objets { time, days } en heure de Paris. L'argument `force` de la fonction est supprimé : un appel avec
+* **kubernetes-pool-scheduler:** `stop` et `start` sont maintenant des expressions cron UTC (défauts "0 20 * * 1-5" et "0 7 * * 1-5") au lieu d'objets { time, days } en heure de Paris. L'argument `force` de la fonction est supprimé : un appel avec `{"action": "start"}` agit immédiatement.
 
 ### Features
 
