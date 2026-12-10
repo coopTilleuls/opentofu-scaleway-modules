@@ -22,10 +22,10 @@ module "pool_scheduler" {
   cluster_id       = module.kubernetes.cluster_id
   standby_pool_ids = [module.kubernetes.pool_ids["default_basic3x4c8g_1"]]
 
-  # Valeurs par défaut : arrêt à 20:00 et redémarrage à 07:00, du lundi au vendredi (heure de
-  # Paris). L'arrêt du vendredi soir dure donc tout le week-end.
-  stop  = { time = "20:00" }
-  start = { time = "07:00" }
+  # Expressions cron en UTC. Valeurs par défaut : arrêt à 20:00 et redémarrage à 07:00 UTC, du
+  # lundi au vendredi. L'arrêt du vendredi soir dure donc tout le week-end.
+  stop  = "0 20 * * 1-5"
+  start = "0 7 * * 1-5"
 
   # Premier déploiement : vérifier dans les logs de la fonction ce qu'elle ferait.
   dry_run = true
@@ -48,15 +48,15 @@ un tag `pool-scheduler-saved=size:<n>/min:<n>/max:<n>/autoscaling:<bool>`, relu 
 redémarrage. Un pool qui porte déjà ce tag est ignoré à l'arrêt (idempotent), un pool qui ne le
 porte pas est ignoré au redémarrage.
 
-**Heure de Paris** : les triggers cron Scaleway sont en UTC sans fuseau configurable. Ils sont
-donc déclenchés toutes les heures à la minute demandée, et la fonction ne fait rien tant que
-l'heure de Paris (heure d'été / d'hiver calculée par la fonction) et le jour ne correspondent pas
-à `time` et `days`. Cela représente 48 appels par jour, dont 2 utiles.
+**Planification en UTC** : les triggers cron Scaleway sont en UTC, sans fuseau configurable.
+`stop` et `start` sont donc des expressions cron UTC : 07:00 UTC correspond à 08:00 à Paris en
+hiver et 09:00 en été. Chaque trigger appelle la fonction avec `{"action": "stop"}` ou
+`{"action": "start"}`, et la fonction agit à chaque appel.
 
-**Un démarrage manuel est possible** : comme la fonction n'agit qu'à l'heure dite, on peut
-remettre les pools en route à la main (console, `scw`) en cas de besoin ponctuel la nuit ; ils
-seront arrêtés à nouveau au `stop` suivant. Appeler la fonction avec `{"action": "start",
-"force": true}` fait la même chose en restaurant les valeurs sauvegardées.
+**Un démarrage manuel est possible** : appeler la fonction avec `{"action": "start"}` restaure
+les valeurs sauvegardées (de même `{"action": "stop"}` pour un arrêt anticipé). On peut aussi
+remettre les pools en route à la main (console, `scw`) ; ils seront arrêtés à nouveau au `stop`
+suivant.
 
 ## Remarques
 
@@ -67,6 +67,6 @@ seront arrêtés à nouveau au `stop` suivant. Appeler la fonction avec `{"actio
   peut pas être conditionnel.
 - **Échecs** : un pool qui refuse la mise à jour (scaling ou upgrade en cours) est réessayé 3 fois
   à 20s d'intervalle ; les autres pools sont traités quand même, et la fonction renvoie une erreur
-  500 visible dans ses logs Cockpit. Il n'y a pas de nouvel essai à l'heure suivante.
+  500 visible dans ses logs Cockpit. Il n'y a pas de nouvel essai avant le trigger suivant.
 - **Production** : ne pas instancier ce module sur un cluster de production (voir le `count` de
   l'exemple, utile quand prod et hors-prod partagent le même code via les workspaces).

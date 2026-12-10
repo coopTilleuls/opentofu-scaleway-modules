@@ -38,41 +38,27 @@ variable "standby_pool_ids" {
 
 variable "stop" {
   description = <<-EOT
-    Heure (Europe/Paris, "HH:MM") et jours ("mon".."sun") d'arrêt des pools. Par défaut, 20:00 du
-    lundi au vendredi : l'arrêt du vendredi soir dure tout le week-end si `start.days` exclut le
-    samedi et le dimanche.
+    Expression cron (UTC) du trigger d'arrêt des pools. Par défaut 20:00 UTC du lundi au
+    vendredi : l'arrêt du vendredi soir dure tout le week-end si `start` exclut le samedi et le
+    dimanche.
   EOT
-  type = object({
-    time = optional(string, "20:00")
-    days = optional(list(string), ["mon", "tue", "wed", "thu", "fri"])
-  })
-  default = {}
+  type        = string
+  default     = "0 20 * * 1-5"
 
   validation {
-    condition     = can(regex("^([01][0-9]|2[0-3]):[0-5][0-9]$", var.stop.time))
-    error_message = "stop.time doit être au format HH:MM."
-  }
-  validation {
-    condition     = length(var.stop.days) > 0 && alltrue([for d in var.stop.days : contains(["mon", "tue", "wed", "thu", "fri", "sat", "sun"], d)])
-    error_message = "stop.days doit contenir des jours parmi mon, tue, wed, thu, fri, sat, sun."
+    condition     = length(regexall("\\S+", var.stop)) == 5
+    error_message = "stop doit être une expression cron à 5 champs (ex: \"0 20 * * 1-5\")."
   }
 }
 
 variable "start" {
-  description = "Heure (Europe/Paris, \"HH:MM\") et jours (\"mon\"..\"sun\") de redémarrage des pools. Par défaut, 07:00 du lundi au vendredi."
-  type = object({
-    time = optional(string, "07:00")
-    days = optional(list(string), ["mon", "tue", "wed", "thu", "fri"])
-  })
-  default = {}
+  description = "Expression cron (UTC) du trigger de redémarrage des pools. Par défaut 07:00 UTC du lundi au vendredi."
+  type        = string
+  default     = "0 7 * * 1-5"
 
   validation {
-    condition     = can(regex("^([01][0-9]|2[0-3]):[0-5][0-9]$", var.start.time))
-    error_message = "start.time doit être au format HH:MM."
-  }
-  validation {
-    condition     = length(var.start.days) > 0 && alltrue([for d in var.start.days : contains(["mon", "tue", "wed", "thu", "fri", "sat", "sun"], d)])
-    error_message = "start.days doit contenir des jours parmi mon, tue, wed, thu, fri, sat, sun."
+    condition     = length(regexall("\\S+", var.start)) == 5
+    error_message = "start doit être une expression cron à 5 champs (ex: \"0 7 * * 1-5\")."
   }
 }
 

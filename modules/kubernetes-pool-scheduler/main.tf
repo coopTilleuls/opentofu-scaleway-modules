@@ -4,9 +4,7 @@ locals {
   # L'API Kapsule attend l'id nu, l'output `pool_ids` de kubernetes-cluster est préfixé.
   standby_pool_ids = [for id in var.standby_pool_ids : element(split("/", id), length(split("/", id)) - 1)]
 
-  # Les triggers cron Scaleway sont en UTC, sans fuseau configurable : on les déclenche toutes
-  # les heures à la minute demandée, et la fonction ne fait rien tant que l'heure de Paris ne
-  # correspond pas (heure d'été / d'hiver gérée dans la fonction).
+  # Expressions cron des triggers, en UTC (pas de fuseau configurable côté Scaleway).
   schedules = {
     stop  = var.stop
     start = var.start
@@ -88,10 +86,6 @@ resource "scaleway_function_cron" "this" {
   name        = "${var.name}-${each.key}"
   function_id = scaleway_function.this.id
   region      = local.region
-  schedule    = "${tonumber(split(":", each.value.time)[1])} * * * *"
-  args = jsonencode({
-    action = each.key
-    time   = each.value.time
-    days   = each.value.days
-  })
+  schedule    = each.value
+  args        = jsonencode({ action = each.key })
 }
