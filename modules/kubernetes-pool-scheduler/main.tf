@@ -65,7 +65,8 @@ resource "scaleway_function" "this" {
   min_scale    = 0
   max_scale    = 1
   memory_limit = 128
-  # Jusqu'à 3 essais espacés de 20s par pool, sur plusieurs dizaines de pools.
+  # Mises à jour des pools (3 essais espacés de 20s par pool), puis vidage des nodes jusqu'à
+  # 840 s après le lancement (DEADLINE_SECONDS dans function/handler.py).
   timeout = 900
 
   environment_variables = {

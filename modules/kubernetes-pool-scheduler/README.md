@@ -40,6 +40,17 @@ sans aucun node. Rien n'est conservé pour la nuit : les pods qui ne tiennent pa
 veille (ou qui ne tolèrent pas ses taints) restent en `Pending` jusqu'au redémarrage. Les jobs,
 synchros et sauvegardes (Velero...) de la nuit doivent donc être replanifiés en journée.
 
+**Vidage des nodes sans tenir compte des PodDisruptionBudgets** : Kapsule vide les nodes des pools
+arrêtés par éviction, et l'éviction respecte les PDB. Comme les pods n'ont nulle part où aller,
+aucun PDB n'autorise d'interruption, et un PDB `minAvailable: 1` sur une seule réplique bloque dans
+tous les cas : le node resterait indéfiniment en `deleting`. Après la mise à jour des pools, la
+fonction supprime donc elle-même (`DELETE`, pas d'éviction) les pods des nodes cordonnés par
+Kapsule, hors DaemonSets et pods statiques. Elle répète l'opération toutes les 30 s, jusqu'à ce
+qu'il ne reste que les nodes de veille ou jusqu'à 840 s après son lancement. Elle passe par l'API
+Kubernetes du cluster avec sa propre clé IAM (`KubernetesFullAccess`, soit le groupe
+`scaleway:cluster-write`). Un nouvel appel `{"action": "stop"}` relance ce vidage si un node est
+resté bloqué.
+
 **Redémarrage** : chaque pool retrouve ses `size`, `min_size`, `max_size` et `autoscaling`
 d'avant l'arrêt ; l'autoscaler recrée ensuite les nodes nécessaires aux pods en `Pending`.
 
@@ -67,6 +78,8 @@ suivant.
   peut pas être conditionnel.
 - **Échecs** : un pool qui refuse la mise à jour (scaling ou upgrade en cours) est réessayé 3 fois
   à 20s d'intervalle ; les autres pools sont traités quand même, et la fonction renvoie une erreur
-  500 visible dans ses logs Cockpit. Il n'y a pas de nouvel essai avant le trigger suivant.
+  500 visible dans ses logs Cockpit. Il n'y a pas de nouvel essai avant le trigger suivant. Si
+  des nodes restent présents à la fin du délai de vidage, la fonction les liste dans ses logs
+  sans renvoyer d'erreur : Kapsule peut encore être en train de les supprimer.
 - **Production** : ne pas instancier ce module sur un cluster de production (voir le `count` de
   l'exemple, utile quand prod et hors-prod partagent le même code via les workspaces).
