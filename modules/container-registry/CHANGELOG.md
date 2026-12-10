@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/container-registry-v1.1.0...container-registry-v1.1.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **cockpit-alerting-logs-rules:** alert delay ([16f9927](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/16f9927885a372191f27429184d3878ae7c2ed3a))
+
 ## [1.1.0](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/container-registry-v1.0.0...container-registry-v1.1.0) (2026-11-17)
 
 
