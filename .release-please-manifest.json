@@ -12,5 +12,5 @@
   "modules/external-secret": "1.3.0",
   "modules/cockpit-alerting-custom-rules": "1.5.0",
   "modules/cockpit-alerting-logs-rules": "1.0.2",
-  "modules/kubernetes-pool-scheduler": "2.0.0"
+  "modules/kubernetes-pool-scheduler": "2.0.1"
 }

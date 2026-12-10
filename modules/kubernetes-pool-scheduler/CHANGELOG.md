@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/kubernetes-pool-scheduler-v2.0.0...kubernetes-pool-scheduler-v2.0.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **kubernetes-pool-scheduler:** vide les nodes arrêtés sans tenir compte des PDB ([0dbf959](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/0dbf959848a11c5b9de2f03c7f50f229ac812eb8))
+
 ## [2.0.0](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/kubernetes-pool-scheduler-v1.0.0...kubernetes-pool-scheduler-v2.0.0) (2026-12-10)
 
 
