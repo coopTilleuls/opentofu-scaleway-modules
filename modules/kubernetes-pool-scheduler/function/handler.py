@@ -1,8 +1,7 @@
 """Arrêt / redémarrage programmé des pools d'un cluster Kapsule.
 
-Appelée toutes les heures par deux triggers cron Scaleway (UTC, sans notion de fuseau) : la
-fonction ne fait quelque chose que si l'heure de Paris courante correspond à celle demandée dans
-les arguments du trigger (gestion heure d'été / heure d'hiver comprise).
+Appelée par deux triggers cron Scaleway (UTC), avec {"action": "stop"} ou {"action": "start"} :
+la planification est entièrement portée par les triggers, la fonction agit à chaque appel.
 
 Arrêt : chaque pool passe à autoscaling=false, size=0, min_size=0 ; les pools de veille passent à
 size=1 (Kapsule refuse un cluster sans aucun node). Les valeurs d'origine (size, min_size,
@@ -17,24 +16,9 @@ import os
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timedelta, timezone
 
 API_URL = "https://api.scaleway.com/k8s/v1/regions/{region}"
 SAVED_TAG_PREFIX = "pool-scheduler-saved="
-DAYS = {"mon": 1, "tue": 2, "wed": 3, "thu": 4, "fri": 5, "sat": 6, "sun": 7}
-
-
-def paris_now(utc=None):
-    """Heure de Paris sans tzdata (absente ou non garantie dans le runtime) : règle UE, heure
-    d'été du dernier dimanche de mars 01:00 UTC au dernier dimanche d'octobre 01:00 UTC."""
-    utc = utc or datetime.now(timezone.utc)
-
-    def last_sunday_1h_utc(month):
-        d = datetime(utc.year, month, 31, 1, 0, tzinfo=timezone.utc)
-        return d - timedelta(days=(d.weekday() + 1) % 7)
-
-    summer = last_sunday_1h_utc(3) <= utc < last_sunday_1h_utc(10)
-    return utc + timedelta(hours=2 if summer else 1)
 
 
 def api(method, url, body=None):
@@ -150,23 +134,16 @@ def handle(event, context):
     body = event.get("body") or "{}"
     args = json.loads(body) if isinstance(body, str) else body
 
-    action = args["action"]
+    action = args.get("action")
     if action not in ("stop", "start"):
         return {"statusCode": 400, "body": f"action inconnue : {action}"}
-
-    now = paris_now()
-    if not args.get("force"):
-        hour = int(args["time"].split(":")[0])
-        days = [DAYS[d] for d in args["days"]]
-        if now.hour != hour or now.isoweekday() not in days:
-            return {"statusCode": 200, "body": f"{action}: rien à faire à {now:%a %H:%M} (Paris)"}
 
     cluster_id = os.environ["CLUSTER_ID"]
     region = os.environ["REGION"]
     standby_ids = [i for i in os.environ.get("STANDBY_POOL_IDS", "").split(",") if i]
     dry_run = os.environ.get("DRY_RUN", "false") == "true"
 
-    print(f"{action} du cluster {cluster_id} à {now:%a %H:%M} (Paris), dry_run={dry_run}")
+    print(f"{action} du cluster {cluster_id}, dry_run={dry_run}")
     try:
         run(action, cluster_id, region, standby_ids, dry_run)
     except Exception as e:  # noqa: BLE001
