@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.2.1](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/kubernetes-cluster-v5.2.0...kubernetes-cluster-v5.2.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **cockpit-alerting-logs-rules:** alert delay ([16f9927](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/16f9927885a372191f27429184d3878ae7c2ed3a))
+
 ## [5.2.0](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/kubernetes-cluster-v5.1.1...kubernetes-cluster-v5.2.0) (2026-11-26)
 
 
