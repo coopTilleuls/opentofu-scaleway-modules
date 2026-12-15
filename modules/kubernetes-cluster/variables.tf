@@ -53,7 +53,7 @@ variable "autoscaler_config" {
   description = "Configuration du cluster-autoscaler du cluster. Les valeurs par défaut reprennent celles utilisées en production sur les projets existants."
   type = object({
     scale_down_delay_after_add       = optional(string, "1m")
-    scale_down_unneeded_time         = optional(string, "1m")
+    scale_down_unneeded_time         = optional(string, "10m")
     estimator                        = optional(string, "binpacking")
     expander                         = optional(string, "least_waste")
     ignore_daemonsets_utilization    = optional(bool, true)
