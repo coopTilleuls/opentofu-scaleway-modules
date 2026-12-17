@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/bastion-v1.4.1...bastion-v1.5.0) (2026-12-17)
+
+
+### Features
+
+* **bastion:** règles d'entrée supplémentaires du security group (inbound_rules) ([c88b5e1](https://github.com/coopTilleuls/opentofu-scaleway-modules/commit/c88b5e1f7fb7994e39d7bec78894562f1d8a4843))
+
 ## [1.4.1](https://github.com/coopTilleuls/opentofu-scaleway-modules/compare/bastion-v1.4.0...bastion-v1.4.1) (2026-12-17)
 
 
