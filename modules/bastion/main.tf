@@ -11,6 +11,19 @@ resource "scaleway_instance_security_group" "this" {
       ip_range = inbound_rule.value
     }
   }
+
+  # Règles supplémentaires (ex: HTTPS public, port SSH d'un service hébergé sur le bastion), en plus
+  # du port 22 ouvert aux allowed_cidrs ci-dessus.
+  dynamic "inbound_rule" {
+    for_each = var.inbound_rules
+
+    content {
+      action   = "accept"
+      protocol = inbound_rule.value.protocol
+      port     = inbound_rule.value.port
+      ip_range = inbound_rule.value.ip_range
+    }
+  }
 }
 
 resource "scaleway_instance_ip" "this" {

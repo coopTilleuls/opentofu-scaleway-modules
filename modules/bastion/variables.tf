@@ -37,6 +37,20 @@ variable "allowed_cidrs" {
   default     = []
 }
 
+variable "inbound_rules" {
+  description = <<-EOT
+    Règles d'entrée supplémentaires du security group (politique "drop" par défaut), en plus du
+    port 22 ouvert à `allowed_cidrs`. Ex: `{ port = 443, ip_range = "0.0.0.0/0" }` pour exposer
+    un service web hébergé sur le bastion.
+  EOT
+  type = list(object({
+    port     = number
+    ip_range = string
+    protocol = optional(string, "TCP")
+  }))
+  default = []
+}
+
 variable "root_volume_size_gb" {
   description = "Taille (en Go) du volume racine du bastion. Laisser à null pour utiliser la taille par défaut de l'offre Scaleway."
   type        = number

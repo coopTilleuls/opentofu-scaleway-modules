@@ -43,6 +43,9 @@ module "bastion" {
   différentes (`ubuntu_noble`, `debian_trixie`).
 - L'IP publique (`scaleway_instance_ip`) a `prevent_destroy = true` : c'est un point d'entrée
   connu (whitelisté côté firewall, référencé en DNS...) qui ne doit pas disparaître par erreur.
+- `allowed_cidrs` n'ouvre que le port 22 (politique d'entrée "drop" par défaut). Pour exposer
+  d'autres ports (ex: service web ou SSH hébergé sur le bastion), utiliser `inbound_rules`
+  (`[{ port, ip_range, protocol = "TCP" }]`).
 - `root_volume_size_gb = null` (défaut) laisse Scaleway choisir la taille par défaut de l'offre
   pour le volume racine. Le définir dimensionne explicitement ce volume (ex: migration nécessitant
   plus d'espace disque sur le rootfs).
