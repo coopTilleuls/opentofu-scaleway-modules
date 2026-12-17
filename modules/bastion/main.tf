@@ -110,7 +110,11 @@ resource "null_resource" "ansible" {
       var.ansible_extra_vars_file != null ? "-e @${var.ansible_extra_vars_file}" : "",
       var.ansible_playbook_path,
     ]))
-    environment = merge(var.ansible_environment, local.ansible_jump_env, {
+    # nonsensitive() : sans lui, OpenTofu masque toute la sortie du provisioner
+    # ("output suppressed due to sensitive value in config") dès qu'une valeur de sa config est
+    # sensible, ce qui rend un playbook bloqué impossible à diagnostiquer. Les secrets restent
+    # hors de la ligne de commande (env) ; côté playbook, protéger leurs tâches par `no_log: true`.
+    environment = merge(nonsensitive(var.ansible_environment), local.ansible_jump_env, {
       ANSIBLE_HOST_KEY_CHECKING = "False"
     })
   }
