@@ -134,6 +134,25 @@ Contenu :
 Les clés correspondent aux règles auditd du bastion (rôle ansible `audit` du repo appelant) :
 adapter les regex des panneaux si les clés changent.
 
+### `warpgate` — accès Kubernetes, PostgreSQL et SSH
+
+Pour un bastion [Warpgate](https://warpgate.null.page/) (v0.32+) dont Grafana Alloy pousse le
+journal systemd vers la source Cockpit `logs` avec les labels `host` et `unit="warpgate.service"`
+(logs texte par défaut de Warpgate, pas le format JSON).
+
+Contenu :
+
+- vue d'ensemble (événements d'audit Warpgate) : authentifications réussies / échouées, sessions
+  ouvertes par utilisateur et par cible ;
+- Kubernetes : requêtes en écriture (`PATCH`/`POST`/`PUT`/`DELETE`, hors
+  `selfsubjectaccessreviews` et API d'admin `/@warpgate`) par utilisateur, cible, namespace et
+  ressource, et événements d'audit exec / attach / port-forward / conteneur de debug ;
+- PostgreSQL : requêtes (simples et préparées) qui ne commencent pas par `SELECT`, par utilisateur
+  et par type (premier mot). journald découpe une requête simple sur plusieurs lignes : seule la
+  première est visible, le texte complet reste dans l'enregistrement de session Warpgate ;
+- SSH : commandes shell détectées, `exec` (scp, rsync...), tunnels et sous-systèmes (sftp) ;
+- variable `user` : regex sur le nom d'utilisateur Warpgate pour filtrer les panneaux de logs.
+
 ## Remarques
 
 - **`scaleway_cockpit_token` et `scaleway_cockpit_alert_manager` (+

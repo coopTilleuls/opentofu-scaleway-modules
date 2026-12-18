@@ -1,0 +1,1127 @@
+{
+  "title": "Warpgate - accès Kubernetes, PostgreSQL et SSH",
+  "uid": "warpgate-access",
+  "tags": [
+    "warpgate",
+    "bastion",
+    "kubernetes",
+    "postgresql",
+    "ssh",
+    "terraformed"
+  ],
+  "description": "Accès sensibles via Warpgate (journald, unit warpgate.service) envoyés vers Cockpit Loki par Grafana Alloy : écritures Kubernetes, requêtes PostgreSQL hors SELECT, commandes et tunnels SSH, authentifications.",
+  "editable": true,
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "refresh": "5m",
+  "timezone": "browser",
+  "templating": {
+    "list": [
+      {
+        "name": "loki_ds",
+        "label": "Source de logs",
+        "type": "datasource",
+        "query": "loki",
+        "current": {},
+        "hide": 0,
+        "refresh": 1,
+        "regex": "",
+        "includeAll": false,
+        "multi": false
+      },
+      {
+        "name": "host",
+        "label": "Warpgate",
+        "type": "query",
+        "datasource": {
+          "type": "loki",
+          "uid": "${loki_ds}"
+        },
+        "query": {
+          "label": "host",
+          "stream": "{unit=\"warpgate.service\"}",
+          "type": 1,
+          "refId": "LokiVariableQueryEditor-VariableQuery"
+        },
+        "definition": "label_values({unit=\"warpgate.service\"}, host)",
+        "refresh": 2,
+        "sort": 1,
+        "current": {},
+        "hide": 0,
+        "includeAll": false,
+        "multi": false
+      },
+      {
+        "name": "user",
+        "label": "Utilisateur Warpgate (regex)",
+        "type": "textbox",
+        "query": ".+",
+        "current": {
+          "text": ".+",
+          "value": ".+"
+        },
+        "hide": 0
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Vue d'ensemble (événements d'audit Warpgate)",
+      "id": 1,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Authentifications réussies",
+      "id": 2,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "UserAuthenticated1 : connexions à Warpgate (SSO, mot de passe, clé, certificat), tous protocoles.",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum(count_over_time({host=\"$host\", unit=\"warpgate.service\"} |= `_type=\"UserAuthenticated1\"` [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Échecs d'authentification",
+      "id": 3,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "UserAuthenticationFailed1.",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum(count_over_time({host=\"$host\", unit=\"warpgate.service\"} |= `_type=\"UserAuthenticationFailed1\"` [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Sessions ouvertes sur une cible",
+      "id": 4,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "TargetSessionStarted1 : sessions SSH, PostgreSQL, Kubernetes... ouvertes sur une cible.",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum(count_over_time({host=\"$host\", unit=\"warpgate.service\"} |= `_type=\"TargetSessionStarted1\"` [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Écritures Kubernetes",
+      "id": 5,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "Requêtes PATCH/POST/PUT/DELETE vers l'API Kubernetes (hors selfsubjectaccessreviews et API admin /@warpgate).",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum(count_over_time({host=\"$host\", unit=\"warpgate.service\"} |= \"warpgate_common_http::logging\" |~ `method=(PATCH|POST|PUT|DELETE)` != \"selfsubjectaccessreviews\" != \"/@warpgate\" [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Requêtes PostgreSQL hors SELECT",
+      "id": 6,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "Requêtes (simples ou préparées) dont le texte ne commence pas par SELECT.",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum(count_over_time({host=\"$host\", unit=\"warpgate.service\"} |~ `warpgate_protocol_postgres::session: (Query|Preparing query) ` !~ `query=\"?\\s*(?i)select\\b` [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Commandes / tunnels SSH",
+      "id": 7,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "Commandes shell détectées, exec (dont scp/rsync), tunnels et sous-systèmes (sftp).",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum(count_over_time({host=\"$host\", unit=\"warpgate.service\"} |= \"warpgate_protocol_ssh\" |~ `(Shell command|Exec command|Opening direct TCP/IP channel|Opening direct streamlocal channel|Remote port forwarding requested|Remote UNIX socket forwarding requested|Requesting subsystem)` [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "yellow"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "table",
+      "title": "Sessions ouvertes : utilisateur / cible",
+      "id": 8,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum by (username, target_name) (count_over_time({host=\"$host\", unit=\"warpgate.service\"} |= `_type=\"TargetSessionStarted1\"` | regexp `target_name=(?P<target_name>\\S+)` | regexp ` username=(?P<username>\\S+)` [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "username": "Utilisateur",
+              "target_name": "Cible",
+              "Value": "Sessions"
+            },
+            "indexByName": {
+              "username": 0,
+              "target_name": 1,
+              "Value": 2
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Sessions",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "type": "table",
+      "title": "Échecs d'authentification : utilisateur / IP / raison",
+      "id": 9,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum by (username, client_ip, credentials, reason) (count_over_time({host=\"$host\", unit=\"warpgate.service\"} |= `_type=\"UserAuthenticationFailed1\"` | regexp ` client_ip=(?P<client_ip>\\S+)` | regexp ` username=(?P<username>\\S+)` | regexp `credentials=(?P<credentials>\\S+)` | regexp `reason=(?P<reason>.*)$` [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "username": "Utilisateur",
+              "client_ip": "IP source",
+              "credentials": "Méthode",
+              "reason": "Raison",
+              "Value": "Échecs"
+            },
+            "indexByName": {
+              "username": 0,
+              "client_ip": 1,
+              "credentials": 2,
+              "reason": 3,
+              "Value": 4
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Échecs",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "type": "row",
+      "title": "Kubernetes : requêtes en écriture (PATCH, POST, PUT, DELETE)",
+      "id": 10,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Écritures Kubernetes par utilisateur",
+      "id": 11,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum by (user) (count_over_time({host=\"$host\", unit=\"warpgate.service\"} |= \"warpgate_common_http::logging\" |~ `method=(PATCH|POST|PUT|DELETE)` != \"selfsubjectaccessreviews\" != \"/@warpgate\" | regexp `session_username=(?P<user>[^ }]+)` | regexp `method=(?P<method>\\S+) url=/(?P<target>[^/ ?]+)` | regexp `url=/[^/ ]+/apis?/(?:[^/ ]+/)?v[0-9][a-z0-9]*/(?:namespaces/(?P<namespace>[^/ ?]+)/)?(?P<resource>[^/ ?]+)` | regexp `status=(?P<status>[0-9]{3})` [$__interval]))",
+          "refId": "A",
+          "queryType": "range",
+          "legendFormat": "{{user}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "table",
+      "title": "Écritures : utilisateur / méthode / cible / namespace / ressource",
+      "id": 12,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "Cible = target Warpgate (1er segment de l'URL). Namespace vide = ressource de cluster.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum by (user, method, target, namespace, resource, status) (count_over_time({host=\"$host\", unit=\"warpgate.service\"} |= \"warpgate_common_http::logging\" |~ `method=(PATCH|POST|PUT|DELETE)` != \"selfsubjectaccessreviews\" != \"/@warpgate\" | regexp `session_username=(?P<user>[^ }]+)` | regexp `method=(?P<method>\\S+) url=/(?P<target>[^/ ?]+)` | regexp `url=/[^/ ]+/apis?/(?:[^/ ]+/)?v[0-9][a-z0-9]*/(?:namespaces/(?P<namespace>[^/ ?]+)/)?(?P<resource>[^/ ?]+)` | regexp `status=(?P<status>[0-9]{3})` [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "user": "Utilisateur",
+              "method": "Méthode",
+              "target": "Cible",
+              "namespace": "Namespace",
+              "resource": "Ressource",
+              "status": "Statut",
+              "Value": "Requêtes"
+            },
+            "indexByName": {
+              "user": 0,
+              "method": 1,
+              "target": 2,
+              "namespace": 3,
+              "resource": 4,
+              "status": 5,
+              "Value": 6
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Requêtes",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "type": "logs",
+      "title": "Kubernetes : requêtes en écriture, filtrées par $user",
+      "id": 13,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "{host=\"$host\", unit=\"warpgate.service\"} |= \"warpgate_common_http::logging\" |~ `method=(PATCH|POST|PUT|DELETE)` != \"selfsubjectaccessreviews\" != \"/@warpgate\" |~ `username=$user[ }]`",
+          "refId": "A",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      }
+    },
+    {
+      "type": "logs",
+      "title": "Kubernetes : exec, attach, port-forward, conteneurs de debug (audit), filtrés par $user",
+      "id": 14,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "Événements d'audit Kubernetes de Warpgate : commande lancée (exec), pod, conteneur, ports... Un exec passe par un POST mais n'est pas listé ci-dessus de façon aussi lisible.",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "{host=\"$host\", unit=\"warpgate.service\"} |~ `_type=\"Kubernetes(ExecStarted|AttachStarted|PortForwardStarted|DebugContainerCreated|StreamRejected)1\"` |~ `username=$user[ }]`",
+          "refId": "A",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      }
+    },
+    {
+      "type": "row",
+      "title": "PostgreSQL : requêtes hors SELECT",
+      "id": 15,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 40
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Requêtes hors SELECT par utilisateur",
+      "id": 16,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 41
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum by (user) (count_over_time({host=\"$host\", unit=\"warpgate.service\"} |~ `warpgate_protocol_postgres::session: (Query|Preparing query) ` !~ `query=\"?\\s*(?i)select\\b` | regexp `session_username=(?P<user>[^ }]+)` | regexp `query=\"?\\s*(?P<verb>[A-Za-z]+)` | label_format verb=\"{{ upper .verb }}\" [$__interval]))",
+          "refId": "A",
+          "queryType": "range",
+          "legendFormat": "{{user}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "table",
+      "title": "Requêtes hors SELECT : utilisateur / type",
+      "id": 17,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "Type = premier mot de la requête (INSERT, UPDATE, DELETE, ALTER, SET, BEGIN...).",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 41
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum by (user, verb) (count_over_time({host=\"$host\", unit=\"warpgate.service\"} |~ `warpgate_protocol_postgres::session: (Query|Preparing query) ` !~ `query=\"?\\s*(?i)select\\b` | regexp `session_username=(?P<user>[^ }]+)` | regexp `query=\"?\\s*(?P<verb>[A-Za-z]+)` | label_format verb=\"{{ upper .verb }}\" [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "user": "Utilisateur",
+              "verb": "Type",
+              "Value": "Requêtes"
+            },
+            "indexByName": {
+              "user": 0,
+              "verb": 1,
+              "Value": 2
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Requêtes",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "type": "logs",
+      "title": "PostgreSQL : requêtes hors SELECT, filtrées par $user",
+      "id": 18,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "Une requête simple sur plusieurs lignes est découpée par journald : seule sa 1re ligne apparaît ici (voir l'enregistrement de session dans Warpgate pour le texte complet).",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 49
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "{host=\"$host\", unit=\"warpgate.service\"} |~ `warpgate_protocol_postgres::session: (Query|Preparing query) ` !~ `query=\"?\\s*(?i)select\\b` |~ `username=$user[ }]`",
+          "refId": "A",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      }
+    },
+    {
+      "type": "row",
+      "title": "SSH : commandes, exec et tunnels",
+      "id": 19,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 59
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Commandes / tunnels SSH par utilisateur",
+      "id": 20,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 60
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum by (user) (count_over_time({host=\"$host\", unit=\"warpgate.service\"} |= \"warpgate_protocol_ssh\" |~ `(Shell command|Exec command|Opening direct TCP/IP channel|Opening direct streamlocal channel|Remote port forwarding requested|Remote UNIX socket forwarding requested|Requesting subsystem)` | regexp `session_username=(?P<user>[^ }]+)` | regexp `: (?P<event>Shell command|Exec command|Opening direct TCP/IP channel|Opening direct streamlocal channel|Remote port forwarding requested|Remote UNIX socket forwarding requested|Requesting subsystem)` [$__interval]))",
+          "refId": "A",
+          "queryType": "range",
+          "legendFormat": "{{user}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "table",
+      "title": "SSH : utilisateur / type d'événement",
+      "id": 21,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 60
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "sum by (user, event) (count_over_time({host=\"$host\", unit=\"warpgate.service\"} |= \"warpgate_protocol_ssh\" |~ `(Shell command|Exec command|Opening direct TCP/IP channel|Opening direct streamlocal channel|Remote port forwarding requested|Remote UNIX socket forwarding requested|Requesting subsystem)` | regexp `session_username=(?P<user>[^ }]+)` | regexp `: (?P<event>Shell command|Exec command|Opening direct TCP/IP channel|Opening direct streamlocal channel|Remote port forwarding requested|Remote UNIX socket forwarding requested|Requesting subsystem)` [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "user": "Utilisateur",
+              "event": "Événement",
+              "Value": "Événements"
+            },
+            "indexByName": {
+              "user": 0,
+              "event": 1,
+              "Value": 2
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Événements",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "type": "logs",
+      "title": "SSH : commandes, exec et tunnels, filtrés par $user",
+      "id": 22,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "« Shell command » : commandes détectées par Warpgate dans un shell interactif (best effort). « Exec command » : commande passée à ssh, scp, rsync...",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 68
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "{host=\"$host\", unit=\"warpgate.service\"} |= \"warpgate_protocol_ssh\" |~ `(Shell command|Exec command|Opening direct TCP/IP channel|Opening direct streamlocal channel|Remote port forwarding requested|Remote UNIX socket forwarding requested|Requesting subsystem)` |~ `username=$user[ }]`",
+          "refId": "A",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      }
+    },
+    {
+      "type": "logs",
+      "title": "Audit Warpgate : authentifications, sessions, modifications de configuration",
+      "id": 23,
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki_ds}"
+      },
+      "description": "Toutes les lignes d'audit (target audit), dont les changements de rôles, cibles et utilisateurs faits dans l'admin Warpgate.",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 78
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki_ds}"
+          },
+          "expr": "{host=\"$host\", unit=\"warpgate.service\"} |= `audit: ` |~ `username=$user[ }]`",
+          "refId": "A",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      }
+    }
+  ]
+}

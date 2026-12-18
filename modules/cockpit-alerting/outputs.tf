@@ -26,6 +26,7 @@ output "dashboards" {
     d'un projet à l'autre. Voir le README, section « Dashboards ».
   EOT
   value = {
-    bastion = file("${path.module}/dashboards/bastion.json")
+    bastion  = file("${path.module}/dashboards/bastion.json")
+    warpgate = file("${path.module}/dashboards/warpgate.json")
   }
 }
